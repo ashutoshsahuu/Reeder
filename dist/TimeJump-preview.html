@@ -1,0 +1,447 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TimeJump · Design preview</title>
+<style>:root,.popup {
+  --bg:#16181e; --card:#23262e; --hover:#2c303a; --active:#20364a;
+  --line:#ffffff10; --text:#f5f7fc; --muted:#abb3c2; --blue:#88ceff;
+  --ink:#07223a; --danger:#ffabb2; --shadow:0 18px 60px #0005,0 4px 16px #0002;
+  color-scheme:dark;
+}
+@media all {
+  :root.light {
+    --bg:#fff; --card:#f2f5f9; --hover:#e9eef5; --active:#e6f3ff;
+    --line:#132c4810; --text:#182435; --muted:#596679; --blue:#0965ae;
+    --ink:#fff; --danger:#b82a40; --shadow:0 16px 54px #132c4826,0 3px 10px #132c4810;
+    color-scheme:light;
+  }
+}
+* {box-sizing:border-box}
+[hidden],.status:empty,.subtitle:empty,footer:empty {display:none}
+.panel,.launcher,.popup {
+  pointer-events:auto; font:14px/1.45 -apple-system,BlinkMacSystemFont,Roboto,system-ui,sans-serif;
+  color:var(--text); text-align:left; direction:ltr; letter-spacing:normal;
+}
+.panel,.launcher {position:fixed;box-shadow:var(--shadow)}
+.panel {
+  display:flex;flex-direction:column;width:min(354px,100vw - 12px);max-height:70vh;
+  border-radius:26px;background:var(--bg);border:1px solid var(--line);
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  opacity:0;visibility:hidden;transform:translateY(5px) scale(.96);
+  transition:opacity .16s,transform .2s cubic-bezier(.2,.8,.2,1),visibility .2s;
+}
+.panel.open,.popup .panel {opacity:1;visibility:visible;transform:none}
+.popup {margin:0;background:var(--bg);width:354px}
+.popup .panel {position:static;width:100%;max-height:530px;box-shadow:none;border:0}
+button,input,textarea {
+  font:inherit;color:inherit;background:var(--card);border:0;
+  border-radius:24px;padding:10px 16px;min-width:0;
+}
+button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  cursor:pointer;font-weight:550;transition:background-color .15s,transform .15s,color .15s;
+}
+button:hover {background-color:var(--hover)}
+button:not(.row):active {transform:scale(.96)}
+button:disabled {opacity:.45;cursor:default}
+:focus-visible {outline:2px solid var(--blue);outline-offset:-2px}
+svg {
+  width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none;
+}
+.launcher,.brand {background:transparent url("data:image/png;base64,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") center/cover no-repeat;border-radius:50%}
+.launcher {
+  width:48px;height:48px;cursor:grab;touch-action:none;user-select:none;padding:0;
+  box-shadow:0 6px 18px #05193642,0 2px 5px #05193620;transition:transform .2s,box-shadow .2s;
+}
+.launcher:hover {background-color:transparent;transform:translateY(-2px);box-shadow:0 8px 24px #05193650}
+.launcher:active {cursor:grabbing}
+.launcher:focus-visible {outline:2px solid #112038;outline-offset:-4px}
+.brand {width:26px;height:26px;flex:none;margin:0 6px 0 3px}
+header,footer,label {display:flex;align-items:center;gap:3px;flex:none}
+header {padding:14px 13px 6px 16px}
+strong {font-size:17px;letter-spacing:-.45px;font-weight:670;flex:1}
+.icon {background:transparent;color:var(--muted);width:34px;height:34px;padding:0;border-radius:50%}
+.icon:hover {color:var(--text)}
+.subtitle {
+  padding:0 20px 14px;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;
+  overflow:hidden;flex:none;font-size:13px;
+}
+.body {display:flex;flex-direction:column;min-height:70px}
+.search {position:relative;margin:0 15px 8px;flex:none}
+.search svg {position:absolute;left:14px;top:11px;width:17px;height:17px;color:var(--muted)}
+input[type=search] {width:100%;height:40px;padding-left:39px;font-size:13px}
+textarea {margin:0 15px 10px;height:245px;min-height:45px;resize:vertical;border-radius:17px;line-height:1.7;padding:14px}
+input::placeholder,textarea::placeholder {color:var(--muted);opacity:1}
+.list,.options,.empty {overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--hover) transparent;position:relative}
+.list {padding:0 10px 4px}
+h3 {
+  margin:0;padding:15px 11px 6px;color:var(--muted);font-size:11px;font-weight:620;
+  letter-spacing:.065em;text-transform:uppercase;overflow-wrap:anywhere;
+}
+.row {
+  position:relative;display:flex;justify-content:flex-start;align-items:baseline;gap:13px;
+  text-align:left;width:100%;border-radius:15px;background:transparent;
+  padding:11px 13px;margin:2px 0;font-weight:430;
+}
+.row[aria-current] {background:var(--active);font-weight:600}
+.row[aria-current]::before {
+  content:'';position:absolute;left:3px;top:calc(50% - 9px);height:18px;
+  width:3px;border-radius:4px;background:var(--blue);
+}
+.time {color:var(--blue);font-size:13px;font-variant-numeric:tabular-nums;font-weight:560;min-width:45px}
+.name,.status {overflow-wrap:anywhere}
+footer {gap:10px;padding:12px 16px 16px;justify-content:space-between}
+footer button {height:40px;font-size:13px;flex:1}
+footer .icon {width:40px;flex:0 0 40px;background:var(--card);color:var(--text)}
+footer .icon:hover {background:var(--hover)}
+.primary,.accent {background:var(--blue);color:var(--ink);font-weight:620}
+.primary:hover,.accent:hover {background:var(--blue);filter:brightness(1.06)}
+.primary:focus-visible,.accent:focus-visible {outline-color:var(--ink);outline-offset:-4px}
+.empty {text-align:center;padding:15px 24px 26px;color:var(--muted)}
+.empty>svg {width:48px;height:48px;padding:12px;border-radius:50%;background:var(--active);color:var(--blue)}
+.empty h2 {margin:9px 0 4px;color:var(--text);font-size:17px;letter-spacing:-.3px}
+.empty p {margin:0 auto 18px;max-width:245px;font-size:13px;line-height:1.6}
+.empty button {padding:12px 20px}
+.options {display:flex;flex-direction:column;gap:5px;padding:0 14px 15px}
+.option {justify-content:flex-start;gap:13px;padding:12px 14px;background:transparent;border-radius:15px;font-weight:480}
+label {cursor:pointer;padding:12px 14px;font-size:13px;justify-content:space-between}
+.preference {padding:10px 19px 16px}
+input[type=checkbox] {
+  order:1;appearance:none;cursor:pointer;width:36px;height:22px;padding:3px;margin:0;
+  background:var(--muted);transition:background .18s;flex:none;
+}
+input[type=checkbox]::before {content:'';display:block;width:16px;height:16px;border-radius:50%;background:var(--bg);transition:transform .18s}
+input[type=checkbox]:checked {background:var(--blue)}
+input[type=checkbox]:checked::before {transform:translateX(14px)}
+input[type=checkbox]:focus-visible {outline-offset:2px}
+.status,.count {padding:3px 20px 8px;font-size:13px;color:var(--muted)}
+.status {max-height:90px;overflow:auto;flex:none;color:var(--text)}
+.danger {color:var(--danger)}
+@media (prefers-reduced-motion:reduce) { *,*::before {transition:none!important} }
+@media (forced-colors:active) {
+  input[type=checkbox] {appearance:auto}
+  input[type=checkbox]::before {display:none}
+  .row[aria-current] {outline:2px solid Highlight;outline-offset:-2px}
+}
+
+body {margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;font:14px system-ui;color:var(--text);background:radial-gradient(ellipse at 30% 0%,#34577550,transparent 70%),#0b1019}
+.light body {background:linear-gradient(135deg,#dfecff,#effaf9)}
+.panel {position:relative;max-height:min(70vh,540px)}
+.launcher {position:static;cursor:pointer;justify-self:end}
+.panel:not(.open){display:none}
+aside {display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px}
+aside button {font:13px system-ui;color:var(--text)}
+small {color:var(--muted);font-size:12px}
+</style>
+<aside>TimeJump preview <button id="theme">Light theme</button></aside>
+<main></main><button class="launcher" aria-label="Toggle TimeJump"></button>
+<small>Demo only · Playback is simulated. Reload to reset.</small>
+<script>
+const initial = {id:'demo',title:'Java Full Course for Beginners',raw:'Arrays and strings\n04:12:30 Jagged and 3D Array\n04:18:08 Drawbacks of Array\n04:20:54 Array of Objects\n04:29:42 Enhanced for loop\nInheritance\n06:01:42 Naming Convention\n06:06:08 Anonymous Object\n06:10:51 Need of Inheritance\n06:17:06 What is Inheritance'};
+let state = {videos:[initial],showIcon:true};
+const mock = {storage:{local:{get:async()=>state,set:async d=>Object.assign(state,d)}},runtime:{sendMessage:async m=>{
+ if(m.op==='save') state.videos=[m];
+ if(['delete','clear'].includes(m.op)) state.videos=[];
+ if(m.op==='import'){
+ const raw=m.backup?.videos?.[0]?.raw;
+ if(typeof raw!=='string') return {error:'Invalid backup.'};
+ state.videos=[{...initial,raw}];
+ }
+ return {};
+}}};
+// Shared by the content script, popup, background and Node tests.
+function parseTimestamps(raw) {
+  const time = String.raw`(?:\d+:[0-5]\d:|\d+:)[0-5]\d`;
+  const token = String.raw`(?:\[\s*(${time})\s*\]|(${time}))`;
+  const separator = String.raw`(?:\s*[-–—|:]\s*|\s+)`;
+  const start = new RegExp('^' + token + '(?:' + separator + '(.*))?$');
+  const end = new RegExp('^(.*?)' + separator + token + '$');
+  const entries = [];
+  let section = '';
+  for (const line of raw.split(/\r\n?|\n/).map(s => s.trim()).filter(Boolean)) {
+    const a = start.exec(line);
+    const b = !a && end.exec(line);
+    // Reject malformed three-part times instead of interpreting a pair as a title.
+    if ((!a && !b) || /^\d+:\d+:\d+(?=\D|$)/.test(line) &&
+        !/^\d+:[0-5]\d:[0-5]\d(?=\D|$)/.test(line) ||
+        b && /\d+:\d+:\d+$/.test(line) && !/\d+:[0-5]\d:[0-5]\d$/.test(line)) {
+      section = line;
+      continue;
+    }
+    const label = a ? a[1] || a[2] : b[2] || b[3];
+    const seconds = label.split(':').reduce((n, part) => n * 60 + Number(part), 0);
+    if (!Number.isSafeInteger(seconds)) continue;
+    const title = (a ? a[3] || '' : b[1]).trim() || 'Untitled';
+    entries.push({ seconds, label, title, section });
+  }
+  return entries.sort((a, b) => a.seconds - b.seconds);
+}
+
+if (typeof module !== 'undefined') module.exports = parseTimestamps;
+
+const ext = mock;
+function element(tag, cls = '', text = '') {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  return node;
+}
+function button(text, label, action, cls = '') {
+  const b = element('button',cls,text);
+  b.title = label;
+  b.setAttribute('aria-label',label);
+  b.onclick = action;
+  return b;
+}
+const paths = {
+  back:'M20 12H4m7-7-7 7 7 7',
+  edit:'M4 20l4.6-1 11-11a2.9 2.9 0 0 0-4.1-4.1l-11 11L4 20Zm9-13.5 4.1 4.1',
+  settings:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm6 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  minimize:'M5 12h14', close:'M6 6l12 12M6 18 18 6',
+  search:'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15.5 15.5 21 21',
+  previous:'M6 5v14M18 5l-9 7 9 7Z', next:'M18 5v14M6 5l9 7-9 7Z',
+  plus:'M5 12h14M12 5v14',
+  list:'M9 6h12M9 12h9M9 18h6M3 6h.5M3 12h.5M3 18h.5',
+  save:'M4 12l5 5L20 6',
+  download:'M12 3v12m-5-5 5 5 5-5M4 16v2q0 2 2 2h12q2 0 2-2v-2',
+  upload:'M12 15V3m-5 5 5-5 5 5M4 16v2q0 2 2 2h12q2 0 2-2v-2',
+  trash:'M3 6h18M9 6V3h6v3M6 6l1 14h10l1-14M10 10v6m4-6v6'
+};
+function glyph(key) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  const path = document.createElementNS(ns,'path');
+  path.setAttribute('d',paths[key]);
+  svg.append(path);
+  return svg;
+}
+function control(key,label,action,text = '',cls = 'icon') {
+  const b = button(text,label,action,cls);
+  b.prepend(glyph(key));
+  return b;
+}
+async function write(op, fields = {}) {
+  const result = await ext.runtime.sendMessage({type:'timejump-write',op,...fields});
+  if (!result || result.error) throw Error(result?.error || 'Reload the page and try again.');
+  return result.removed || [];
+}
+function makePanel(root, video, send, close, popup = false) {
+  const panel = element('section','panel');
+  panel.setAttribute('aria-label','TimeJump');
+  const head = element('header'), body = element('div','body'), foot = element('footer');
+  const status = element('div','status');
+  status.setAttribute('role','status');
+  const subtitle = element('div','subtitle');
+  panel.append(head,subtitle,body,status,foot);
+  root.append(panel);
+  let entries = [], raw = '', mode, current = -1, seconds = 0, query = '', shown = true;
+  let rows = new Map(), list, timer, revision = 0;
+  const notify = text => {
+    clearTimeout(timer);
+    status.textContent = text;
+    timer = setTimeout(() => status.textContent = '',6500);
+  };
+  const fail = e => notify(e.message || 'Could not complete that action.');
+  const focus = () => (panel.querySelector('textarea,input[type=search]') || panel.querySelector('button'))?.focus({preventScroll:true});
+  function view(name, title) {
+    mode = name;
+    body.replaceChildren();
+    foot.replaceChildren();
+    head.replaceChildren();
+    rows.clear();
+    current = -1;
+    notify('');
+    if (name !== 'list') head.append(control('back','Back to timestamps',back));
+    head.append(element('strong','',title));
+    if (name === 'list') {
+      if (video.id) head.append(control('edit','Edit timestamps',edit));
+      head.append(control('settings','Settings',settings));
+    }
+    head.append(control(popup ? 'close' : 'minimize',popup ? 'Close popup' : 'Minimize',close));
+    subtitle.textContent = video.title;
+    subtitle.title = video.title;
+  }
+  function tick(time, force = false) {
+    seconds = time;
+    if (mode !== 'list') return;
+    let lo = 0, hi = entries.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (entries[mid].seconds <= time) lo = mid + 1;
+      else hi = mid;
+    }
+    if (!force && current === lo - 1) return;
+    rows.get(current)?.removeAttribute('aria-current');
+    current = lo - 1;
+    const row = rows.get(current);
+    if (!row) return;
+    row.setAttribute('aria-current','true');
+    const y = row.offsetTop;
+    if (y < list.scrollTop || y + row.offsetHeight > list.scrollTop + list.clientHeight)
+      list.scrollTop = Math.max(0,y - list.clientHeight / 3);
+  }
+  async function jump(command, time) {
+    try {
+      const reply = await send(command,time);
+      if (reply.error) notify(reply.error);
+      else tick(reply.time,true);
+    } catch { notify('Refresh this YouTube tab and reopen TimeJump.'); }
+  }
+  function renderRows() {
+    list.replaceChildren();
+    rows.clear();
+    let group;
+    const filter = query.trim().toLowerCase();
+    entries.forEach(({label,title,section,seconds},i) => {
+      if (![label,title,section].join(' ').toLowerCase().includes(filter)) return;
+      if (section && group !== section) list.append(element('h3','',section));
+      group = section;
+      const row = button('',label + ' ' + title,() => jump('seek',seconds),'row');
+      row.append(element('span','time',label),element('span','name',title));
+      rows.set(i,row);
+      list.append(row);
+    });
+    if (!rows.size) list.append(element('p','empty','No matching timestamps.'));
+    tick(seconds,true);
+  }
+  function home() {
+    view('list','TimeJump');
+    head.prepend(element('span','brand'));
+    if (!video.id || !entries.length) {
+      const empty = element('div','empty');
+      empty.append(glyph('list'),element('h2','',video.id ? 'No timestamps yet' : 'Open a video'),
+        element('p','',video.id ? 'Paste timestamps from the comments to jump between chapters.' : video.message));
+      if (video.id) empty.append(control('plus','Paste timestamps',edit,'Paste timestamps','primary'));
+      body.append(empty);
+      return;
+    }
+    const search = element('input');
+    search.type = 'search';
+    search.placeholder = 'Search timestamps…';
+    search.setAttribute('aria-label','Search timestamps');
+    search.value = query;
+    search.oninput = () => { query = search.value; renderRows(); };
+    list = element('div','list');
+    const field = element('div','search');
+    field.append(glyph('search'),search);
+    body.append(field,list);
+    foot.append(control('previous','Previous timestamp',() => jump('previous')),
+      control('plus','Add timestamps',edit,'Add timestamps','accent'),
+      control('next','Next timestamp',() => jump('next')));
+    renderRows();
+  }
+  function back() { home(); focus(); }
+  async function load() {
+    const token = ++revision;
+    try {
+      const data = await ext.storage.local.get(['videos','showIcon']);
+      if (token !== revision) return;
+      shown = data.showIcon !== false;
+      const value = data.videos?.find(v => v.id === video.id)?.raw || '';
+      const changed = raw !== value;
+      raw = value;
+      entries = parseTimestamps(raw);
+      if (!mode || (changed && mode === 'list')) home();
+      if (mode === 'settings') panel.querySelector('input[type=checkbox]').checked = shown;
+    } catch (e) { fail(e); }
+  }
+  async function commit(op, fields) {
+    try {
+      const removed = await write(op,fields);
+      query = '';
+      await load();
+      back();
+      if (removed.length) notify('Video limit reached. Removed ' + removed.map(v => v.title || v.id).join(', '));
+      else notify(({save:'Timestamps saved.',delete:'List deleted.',clear:'All lists cleared.',import:'Backup imported.'})[op]);
+    } catch (e) { fail(e); }
+  }
+  function edit() {
+    view('edit','Paste timestamps');
+    const input = element('textarea');
+    input.value = raw;
+    input.placeholder = 'Chapter one\n0:00 Introduction\n[4:12] – First example';
+    input.setAttribute('aria-label','Paste or edit timestamps');
+    const count = element('div','count');
+    count.setAttribute('aria-live','polite');
+    const save = control('save','Save timestamps',() => commit('save',{id:video.id,title:video.title,raw:input.value}),'Save','primary');
+    input.oninput = () => {
+      const parsed = parseTimestamps(input.value);
+      const groups = new Set(parsed.map(e => e.section).filter(Boolean)).size;
+      count.textContent = (parsed.length ? '✓ ' : '') + parsed.length + ' timestamp' + (parsed.length === 1 ? '' : 's') +
+        ' found, ' + groups + ' section' + (groups === 1 ? '' : 's');
+      save.disabled = !parsed.length;
+    };
+    body.append(input,count);
+    foot.append(button('Cancel','Cancel editing',back),save);
+    input.oninput();
+    input.focus();
+    input.setSelectionRange(raw.length,raw.length);
+  }
+  function settings() {
+    view('settings','Settings');
+    const box = element('div','options');
+    const label = element('label'), check = element('input');
+    label.hidden = popup;
+    check.type = 'checkbox';
+    check.checked = shown;
+    check.onchange = () => ext.storage.local.set({showIcon:check.checked}).catch(fail);
+    label.append(check,' Show floating icon on YouTube');
+    const file = element('input');
+    file.type = 'file';
+    file.accept = '.json,application/json';
+    file.hidden = true;
+    const confirm = (message,op,fields) => {
+      if (mode !== 'settings') return;
+      box.inert = true;
+      const cancel = button('Cancel','Cancel',settings);
+      foot.replaceChildren(cancel,button('Confirm','Confirm',() => commit(op,fields),'danger'));
+      status.textContent = message;
+      clearTimeout(timer);
+      cancel.focus();
+    };
+    file.onchange = async () => {
+      const f = file.files[0];
+      if (!f) return;
+      try {
+        if (f.size > 64 * 1024 * 1024) throw Error();
+        const backup = JSON.parse(await f.text());
+        confirm('Merge backup? Imported lists replace matching videos and may evict older lists.','import',{backup});
+      } catch { notify('Choose a valid JSON file under 64 MB.'); }
+      file.value = '';
+    };
+    async function download() {
+      try {
+        const {videos = []} = await ext.storage.local.get('videos');
+        if (!videos.length) return notify('No saved lists to export.');
+        const a = element('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify({version:1,videos},null,2)],{type:'application/json'}));
+        a.download = 'timejump.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href),30000);
+      } catch (e) { fail(e); }
+    }
+    box.append(label,file,control('download','Export JSON',download,'Export JSON','option'),control('upload','Import JSON',() => file.click(),'Import JSON','option'));
+    if (raw) box.append(control('trash','Delete current list',() => confirm('Delete this video’s timestamps?','delete',{id:video.id}),"Delete this video's list",'option danger'));
+    box.append(control('trash','Clear all saved lists',() => confirm('Delete all saved timestamp lists?','clear'),'Clear all','option danger'));
+    body.append(box);
+    focus();
+  }
+  panel.addEventListener('keydown',e => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+  });
+  load();
+  return {panel,load,tick,focus,notify,updateTitle(t){if (t !== video.title) subtitle.title = subtitle.textContent = video.title = t;}};
+}
+
+let now=15654;
+const panel=makePanel(document.querySelector('main'),{...initial},async (cmd,t)=>{
+ const a=parseTimestamps(state.videos[0]?.raw||'').map(i=>i.seconds);
+ now=cmd==='seek'?t:cmd==='next'?a.find(s=>s>now)??now:a.filter(s=>s<=now).at(-2)??now;
+ return {time:now};
+},()=>panel.panel.classList.remove('open'));
+panel.panel.classList.add('open');
+panel.tick(now);
+document.querySelector('.launcher').onclick=()=>panel.panel.classList.toggle('open');
+document.querySelector('#theme').onclick=e=>{e.target.textContent=document.documentElement.classList.toggle('light')?'Dark theme':'Light theme';};
+</script></html>
