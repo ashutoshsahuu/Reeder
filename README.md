@@ -1,79 +1,57 @@
 # TimeJump
 
-Paste a YouTube comment once and jump between its timestamps while you watch. TimeJump works locally with no server, account, API key, npm installation or build step.
+Turn a list of YouTube timestamps into a searchable chapter menu. Paste times from a comment, the video description, or your own notes once. When you reopen the video, TimeJump brings your list back.
 
-## 1. Start for free on Chrome, Edge or Brave
+[Install](#installation) · [Try an example](#how-to-use-timejump) · [Keyboard shortcuts](#keyboard-shortcuts) · [Backups](#backups-and-privacy)
 
-**For your own computer, use Load unpacked.** No Google developer registration or hosting is needed. A public Chrome Web Store listing requires a paid developer registration. You can still make the extension free for users.
+## What it does
 
-1. Unzip **TimeJump.zip** into a permanent folder such as Documents/TimeJump. For development, use **TimeJump-source.zip** or the existing project folder instead. Load only one copy at a time.
-2. Open that folder. You should see manifest.json, content.js and icons directly inside it. If you see another folder, go one level deeper.
-3. Open the appropriate address in a new desktop browser tab.
+- Jump to any chapter from a floating panel or the browser toolbar.
+- Search by title, section, or time. The current chapter stays highlighted as the video plays.
+- Save separate lists for up to **100 videos** in your browser profile.
+- Drag the floating button out of the way or hide it and use the toolbar instead.
 
-   | Browser | Extensions page |
+TimeJump works with timestamps you provide. It doesn't scan comments, transcribe audio, or generate chapters from a video link.
+
+## How it works
+
+1. **Identify the video.** TimeJump reads the video ID from the `v` parameter of a YouTube watch URL. When you switch videos, it loads the matching list from local storage.
+2. **Parse the text.** It finds a time at the beginning or end of each line, converts it to seconds, and sorts the entries. A line without a time becomes a section heading. Blank lines are ignored.
+3. **Control playback.** Clicking a chapter sets the YouTube player's playback position and resumes a paused video. As playback advances, the panel highlights the most recent timestamp and scrolls it into view.
+
+TimeJump uses plain JavaScript and Manifest V3. It runs locally without an account, server, API key, or build step.
+
+## Installation
+
+### Chrome, Edge, and Brave
+
+1. Open [TimeJump.zip](dist/TimeJump.zip) on GitHub and click **Download raw file**. Extract it into a folder you plan to keep. If you already cloned this repository, you can use the project root directly.
+2. Open your browser's extensions page using the address below.
+
+   | Browser | Address |
    | --- | --- |
-   | Google Chrome | `chrome://extensions` |
-   | Microsoft Edge | `edge://extensions` |
+   | Chrome | `chrome://extensions` |
+   | Edge | `edge://extensions` |
    | Brave | `brave://extensions` |
 
-4. Enable **Developer mode**. In Edge the switch may be in the left sidebar.
-5. Click **Load unpacked** and select the folder containing manifest.json. Select the folder itself, not a ZIP or an individual file.
-6. Confirm TimeJump appears and is enabled. In the browser's Extensions menu, pin TimeJump or choose Show in toolbar.
-7. Refresh any existing YouTube tabs. Open a normal video with a URL like `https://www.youtube.com/watch?v=VIDEO_ID`. Allow YouTube site access if prompted.
-8. Look for the gradient skip button in the lower right. Keep the folder in place. Moving or deleting it can break the installation.
+3. Enable **Developer mode** and click **Load unpacked**.
+4. Select the folder that directly contains `manifest.json`. Keep that folder in place after installation.
+5. Pin TimeJump from the browser's Extensions menu for easy access. Refresh any open YouTube tabs and allow access to YouTube if prompted.
 
-[Chrome's unpacked installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
+### Firefox 140 or newer
 
-## 2. First test in two minutes
+1. Download [TimeJump-Firefox.zip](dist/TimeJump-Firefox.zip) and extract it into a separate folder.
+2. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on**.
+3. Select `manifest.json` inside the extracted Firefox folder. Allow access to YouTube if prompted, then refresh the video page.
 
-Use a regular recorded video longer than 90 seconds. Click the skip button, choose **Paste timestamps** and paste this example.
+This installation lasts until Firefox restarts. See [Mozilla's temporary installation guide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) for details.
 
-```text
-Java foundations
-[0:00] - Introduction
-0:15 Classes: first example
-Objects
-Anonymous objects | 1:10
-0:40 – Creating an object
-```
+### Safari
 
-1. Check the preview shows **4 timestamps found, 2 sections**. Save.
-2. Expect 0:00, 0:15, 0:40 and 1:10 in that order. Pause the video, click 0:40 and check playback resumes there.
-3. Search for `anonymous`, check only one result remains, then clear the search. Drag YouTube's playback slider past 1:10 and watch the blue highlight move.
-4. Click the pencil to edit. **+ Add timestamps** opens the same text with the cursor at the end. Append a new line, then save. Cancel leaves stored text unchanged.
-5. Drag the blue button to another corner and reload. Reopen it to verify both the position and list survived.
+Safari requires a Mac and Xcode to package the extension. Expand the conversion guide below for the steps.
 
-**Parsing rules.** Use one timestamp per line, at either end. Seconds need two digits. With hours, minutes also need two digits and must be below 60. Minute-only values may exceed 59. Brackets are optional. A time alone gets the title “Untitled”. A nonempty line without a recognized edge timestamp sets the heading for subsequent entries. Blank lines are ignored. Only headings with entries appear. Sorting is global, so a heading may repeat. Equal times retain their original order. The last matching row is active and navigation skips duplicate times.
-
-## 3. Controls and backups
-
-| Action | How |
-| --- | --- |
-| Open or minimize | Click the skip button, Alt+T, or use the minus button. Esc closes the open panel. |
-| Previous / next | Alt+[ or Alt+] on the watch page, or the footer buttons. Previous goes to the preceding distinct chapter. |
-| Browser-level shortcuts | Alt+Comma and Alt+Period. Use Option on a Mac. Change bindings at `chrome://extensions/shortcuts` or the browser's extension shortcuts screen. |
-| Keyboard navigation | Tab or Shift+Tab, then Enter or Space. Focus the floating button and use arrow keys to move it. |
-| Hide or restore the icon | Open the toolbar popup and change **Show floating icon on YouTube**. The popup works with the icon hidden. |
-| Export | Settings (sliders) → Export JSON. Save timejump.json somewhere private. |
-| Restore | Settings (sliders) → Import JSON → choose the backup → Confirm. Imported lists come first and replace matching IDs. Older lists may be removed. |
-| Delete | Settings (sliders) → Delete this video's list or Clear all → Confirm. Clear all leaves icon preferences and exported files intact. |
-
-[Chrome commands](https://developer.chrome.com/docs/extensions/reference/api/commands#supported-keys) do not accept bracket keys. TimeJump handles the physical bracket keys on YouTube and declares valid alternatives through the commands API. Browser or system shortcuts may take priority. Use the buttons when typing or if a shortcut is reserved.
-
-**Storage limit.** Saving or reopening a saved video makes it most recent. Saving a 101st distinct video evicts the least recently used list and displays a notice. Back up before testing this. Storage is per browser profile. Uninstalling, clearing extension data or changing extension IDs can lose lists. A browser storage quota also applies. A backup contains raw pasted text, titles and IDs. Treat it as private.
-
-## 4. Firefox temporary installation
-
-1. Use desktop Firefox 140 or newer. Extract **TimeJump-Firefox.zip** into a separate folder. It already contains the Firefox version of manifest.json.
-2. From source instead, copy the project into a separate folder and replace that copy's manifest.json with manifest.firefox.json, renamed to manifest.json. Keep the Chrome original.
-3. Open `about:debugging#/runtime/this-firefox` → **This Firefox** → **Load Temporary Add-on**.
-4. Select the Firefox folder's **manifest.json**. Allow YouTube site access in the Extensions menu or add-on permissions if needed.
-5. Refresh YouTube and run section 2. Use **Reload** on the debugging page after changes. Temporary installation ends on browser restart. Export your lists before removing it.
-6. For permanent distribution use [Mozilla add-on signing](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/). Choose your own stable Gecko ID before your first submission.
-
-[Firefox temporary installation](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)
-
-## 5. Safari conversion on a Mac
+<details>
+<summary>Convert TimeJump for Safari on macOS</summary>
 
 1. Install full Xcode, open it once and finish setup. Extract **TimeJump.zip**. Use the folder containing the Chrome manifest, without tests.
 2. Open Terminal. Run the following with your actual folder path. You can drag a folder from Finder into Terminal to insert its path.
@@ -96,15 +74,77 @@ Anonymous objects | 1:10
 
 [Apple packaging documentation](https://developer.apple.com/documentation/safariservices/packaging-a-web-extension-for-safari)
 
-## 6. Modify the code and see changes
+</details>
+
+## How to use TimeJump
+
+1. Open a recorded YouTube video longer than 90 seconds.
+2. Click the round blue skip button in the lower-right corner or open TimeJump from the browser toolbar.
+3. Choose **Paste timestamps** and paste this example.
+
+   ```text
+   Java basics
+   [0:00] - Introduction
+   0:15 Classes and objects
+
+   Practice
+   0:40 – Creating an object
+   Anonymous objects | 1:10
+   ```
+
+4. Check that the preview shows **4 timestamps found, 2 sections**, then click **Save**.
+5. Click **Creating an object** to jump to 0:40. Search for `anonymous` to find the final chapter.
+6. Reopen the same video to see your saved list. Use the pencil or **+ Add timestamps** to edit it.
+
+**Using your own notes:** Put one timestamp per line. Use `M:SS`, `MM:SS`, or `H:MM:SS`, with optional brackets. For example, `[04:12:30] - Jagged arrays` and `Jagged arrays | 04:12:30` both work.
+
+### Keyboard shortcuts
+
+| Action | Shortcut |
+| --- | --- |
+| Open or minimize the panel | `Alt+T` |
+| Previous chapter | `Alt+[` or `Alt+Comma` |
+| Next chapter | `Alt+]` or `Alt+Period` |
+| Close the panel | `Esc` |
+| Move the floating button | Focus it with `Tab`, then use the arrow keys |
+
+On macOS, use **Option** for Alt. The bracket shortcuts work on the watch page. If your browser reserves a shortcut, use the panel buttons or change the browser commands in your extension shortcut settings.
+
+## Backups and privacy
+
+TimeJump saves your video IDs, titles, pasted text, and preferences in the current browser profile. It doesn't send your lists to a server. See the [privacy notice](PRIVACY.md).
+
+Saving or reopening a video marks its list as recently used. **Saving a 101st video removes the least recently used list.** Export a backup before switching profiles, uninstalling, or clearing extension data.
+
+Open **Settings** using the sliders icon.
+
+- **Export JSON** saves all lists to `timejump.json`.
+- **Import JSON** merges a backup with your lists. Imported entries replace matching videos, and the 100-video limit still applies.
+- **Delete this video's list** removes the current list. **Clear all** removes every saved list after confirmation.
+
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| The floating button is missing | Open a regular YouTube `/watch?v=…` page, refresh it, and check site access. In the toolbar popup, enable **Show floating icon on YouTube**. |
+| Save is disabled | Include at least one valid time. Write `1:05` instead of `1:5`. |
+| A chapter won't play | Wait for ads to finish and the video to load. Check that the timestamp is within the video's duration. Shorts and live streams are unsupported. |
+| An update isn't showing | Reload TimeJump on the extensions page, then refresh the YouTube tab. |
+
+## Developer resources
+
+<details>
+<summary>Modify, test, and package the extension</summary>
+
+### Modify the code and see changes
 
 1. Export your lists. Make a working copy of the source folder and keep the original as a backup. Open the working folder in VS Code with **File → Open Folder**. Load this same folder unpacked.
 2. Open the file matching the change below. Save with Command+S or Ctrl+S.
 3. For example, in background.js change `const MAX_VIDEOS = 100;` to `const MAX_VIDEOS = 125;`. Use a positive integer. Raising the cap cannot recover previously evicted lists. Lowering it can discard lists on the next write.
 4. To change the accent, edit `--blue` in content.css for both themes. The launcher uses icons/128.png. The editable vector is icons/mark.svg. For width, change 354px in the panel and popup rules. The launcher size also appears in content.js positioning calculations.
-5. To add a new separator, update the separator expression in parser.js. Add the same character to the delimiters test in tests/parser.test.js and run section 7.
+5. To add a new separator, update the separator expression in parser.js. Add the same character to the delimiters test in tests/parser.test.js and run the tests below.
 6. On the extensions page click **Reload** on TimeJump's card. Refresh the YouTube tab separately and reopen the popup. For Firefox, reload the temporary add-on or repackage the changed files and extract them over the test copy.
-7. Repeat section 2. Check the extension card for errors. Use YouTube's developer console for the content script, Inspect on the popup for popup errors and the service worker link on the extension card for background errors.
+7. Repeat [the usage example](#how-to-use-timejump). Check the extension card for errors. Use YouTube's developer console for the content script, Inspect on the popup for popup errors and the service worker link on the extension card for background errors.
 8. When ready to share an update, increment version in **both** manifests, rerun tests and recreate the packages. Keep the same store listing and extension ID.
 
 | File | Where to change behavior |
@@ -120,7 +160,7 @@ Anonymous objects | 1:10
 | tests/ | Node tests for parser, storage, manifests and simulated YouTube behavior. |
 | PRIVACY.md | Review whenever data handling changes. |
 
-## 7. Automated tests and manual checks
+### Automated tests and manual checks
 
 For automated tests only, install [Node.js](https://nodejs.org/) 20 or newer. Open a terminal in the source folder. No dependencies to install.
 
@@ -138,9 +178,7 @@ On shells that do not expand wildcards, run `node --test`. The tests simulate br
 - [ ] Export a backup, delete one list and restore it. Test Clear all in a disposable profile. Invalid JSON should leave data unchanged.
 - [ ] In a disposable profile save 100 videos, revisit the first, then save a 101st. Verify the second was evicted and a notice appeared. For a quick test set the limit to two and use three videos, then restore 100.
 
-**Troubleshooting.** Missing icon? Check the URL has /watch and v=, site access, popup preference and page refresh. Wrong list? Verify the current video ID and close any stale popup. No seek? Wait until ads finish and the recorded video has loaded. The browser may require a manual Play click. Fullscreen players can cover the floating button. Use the toolbar after leaving fullscreen. The extension never adds chapters to YouTube itself.
-
-## 8. Create release ZIPs
+### Create release ZIPs
 
 On macOS or Linux, run this in the source folder with the zip utility installed.
 
@@ -150,13 +188,16 @@ sh package.sh
 
 The dist folder gets **TimeJump.zip** for Chrome, Edge, Brave and Safari conversion, **TimeJump-Firefox.zip** for Firefox and **TimeJump-source.zip** for developers. The script replaces those output ZIPs. No packaging step is needed to run from source.
 
-On Windows, create an empty release folder. Copy manifest.json, background.js, content.js, content.css, parser.js, ui.js, popup.html, popup.js and icons into it. Select **the contents** of this folder and compress to a ZIP. Open the archive and check manifest.json is at its root. For Firefox substitute its manifest as described in section 4.
+On Windows, create an empty release folder. Copy manifest.json, background.js, content.js, content.css, parser.js, ui.js, popup.html, popup.js and icons into it. Select **the contents** of this folder and compress to a ZIP. Open the archive and check manifest.json is at its root. For Firefox, copy manifest.firefox.json into the release folder as manifest.json, replacing the Chrome manifest.
 
-## 9. Free sharing and Chrome Web Store publishing
+</details>
+
+<details>
+<summary>Share or publish TimeJump</summary>
 
 ### No-cost option
 
-For personal use, stop after section 1. To share source with a trusted tester, send the release ZIP privately with section 1. For optional public sharing, create a GitHub repository, choose **Releases → Draft a new release**, add a version tag such as v1.0.0, attach the clean release ZIP and installation instructions, then publish only if you intend public access. Review files first and exclude personal backups. Recipients must extract and load it manually. Subsequent updates require replacing files and reloading. Hosting a ZIP does not give one-click Chrome installation or automatic updates.
+For personal use, stop after [the installation steps](#installation). To share source with a trusted tester, send the release ZIP privately with [the installation steps](#installation). For optional public sharing, create a GitHub repository, choose **Releases → Draft a new release**, add a version tag such as v1.0.0, attach the clean release ZIP and installation instructions, then publish only if you intend public access. Review files first and exclude personal backups. Recipients must extract and load it manually. Subsequent updates require replacing files and reloading. Hosting a ZIP does not give one-click Chrome installation or automatic updates.
 
 ### Official Google listing
 
@@ -168,7 +209,9 @@ For personal use, stop after section 1. To share source with a trusted tester, s
 6. Complete Store listing with description, category, language, icon and screenshots. Describe the single purpose as saving and navigating user-pasted timestamps on YouTube.
 7. Complete Privacy practices accurately. Explain that storage holds lists and icon preferences locally. YouTube host access allows watch-page detection and interaction with the player. State that the extension uses no remote code. Review the actual data disclosures and paste the privacy notice URL.
 8. Under Distribution select the desired regions and visibility. Public is discoverable, unlisted is accessible to anyone with the link, and private is for eligible restricted audiences. Choose a free listing. Check current restrictions before selecting visibility.
-9. Add reviewer instructions using section 2, preview the listing and submit for review. Review time and approval are up to Google. After approval publish if manual publishing is enabled, then test the store installation from its listing URL.
+9. Add reviewer instructions using [the usage example](#how-to-use-timejump), preview the listing and submit for review. Review time and approval are up to Google. After approval publish if manual publishing is enabled, then test the store installation from its listing URL.
 10. For updates, increase the version, package again and upload the new ZIP to the **existing item**. Review disclosures and submit again. Export local data before switching from unpacked to store installation because IDs can differ.
 
 [Registration](https://developer.chrome.com/docs/webstore/register) · [Publishing workflow](https://developer.chrome.com/docs/webstore/publish) · [Listing requirements](https://developer.chrome.com/docs/webstore/program-policies/listing-requirements/)
+
+</details>
